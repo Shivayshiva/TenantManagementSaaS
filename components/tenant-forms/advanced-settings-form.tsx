@@ -1,13 +1,5 @@
 import { useFormContext } from "react-hook-form";
-import { Input } from "@/components/ui/input";
-import { FormField } from "@/components/ui/form-field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { InputField, SelectField, NumberInputField } from "@/components/form-inputs";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 
@@ -54,47 +46,21 @@ export function AdvancedSettingsForm() {
 
   return (
     <div className="space-y-6">
-      <FormField
+      <SelectField
         label="Preferred Currency"
-        error={errors.currency?.message?.toString()}
-      >
-        <Select
-          onValueChange={(value) => setValue("currency", value)}
-          defaultValue=""
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="Select currency" />
-          </SelectTrigger>
-          <SelectContent>
-            {CURRENCIES.map((currency) => (
-              <SelectItem key={currency.value} value={currency.value}>
-                {currency.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </FormField>
+        name="currency"
+        options={CURRENCIES}
+        placeholder="Select currency"
+        required
+      />
 
-      <FormField
+      <SelectField
         label="Language Preference"
-        error={errors.language?.message?.toString()}
-      >
-        <Select
-          onValueChange={(value) => setValue("language", value)}
-          defaultValue=""
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="Select language" />
-          </SelectTrigger>
-          <SelectContent>
-            {LANGUAGES.map((language) => (
-              <SelectItem key={language.value} value={language.value}>
-                {language.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </FormField>
+        name="language"
+        options={LANGUAGES}
+        placeholder="Select language"
+        required
+      />
 
       <div className="space-y-4">
         <Label>Integrations Needed</Label>
@@ -114,31 +80,20 @@ export function AdvancedSettingsForm() {
         </div>
       </div>
 
-      <FormField
+      <NumberInputField
         label="Staff Access"
-        error={errors.staffAccess?.message?.toString()}
-      >
-        <Input
-          type="number"
-          {...register("staffAccess", { valueAsNumber: true })}
-          placeholder="Number of staff members to invite"
-          min={0}
-        />
-      </FormField>
+        name="staffAccess"
+        placeholder="Number of staff members to invite"
+        min={0}
+        required
+      />
 
-      <FormField
+      <InputField
         label="Custom Domain"
-        error={errors.customDomain?.message?.toString()}
-        optional
-      >
-        <Input
-          {...register("customDomain")}
-          placeholder="yourdomain.com"
-        />
-        <p className="text-sm text-muted-foreground mt-1">
-          Leave empty to use {"{tenant}"}.saasapp.com
-        </p>
-      </FormField>
+        name="customDomain"
+        placeholder="yourdomain.com"
+        helperText="Leave empty to use {tenant}.saasapp.com"
+      />
     </div>
   );
 }

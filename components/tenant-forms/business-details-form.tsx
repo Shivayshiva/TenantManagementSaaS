@@ -1,7 +1,6 @@
 import { InputField } from "@/components/form-inputs/input-field";
-// import { SelectField } from "@/components/form-inputs/select-field";
+import { SelectField } from "@/components/form-inputs/select-field";
 import { useFormContext } from "react-hook-form";
-// import { SelectField } from "./select-field";
 
 const BUSINESS_TYPES = [
   { value: "RETAIL", label: "Retail" },
@@ -23,12 +22,12 @@ export function BusinessDetailsForm() {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
-      {/* <SelectField
+      <SelectField
         name="businessType"
         label="Business Type"
         placeholder="Select business type"
         options={BUSINESS_TYPES}
-      /> */}
+      />
 
       <InputField
         name="industry"
@@ -46,15 +45,16 @@ export function BusinessDetailsForm() {
         name="taxNumber"
         label="PAN/TIN Number"
         placeholder="Tax identification number"
-        
+
       />
 
-      {/* <SelectField
+      <SelectField
         name="shopSize"
         label="Shop Size"
         placeholder="Select shop size"
         options={SHOP_SIZES}
-      /> */}
+        clearable
+      />
 
       <InputField
         name="employeeCount"

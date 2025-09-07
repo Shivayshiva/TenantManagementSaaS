@@ -124,8 +124,8 @@ export function CommonTable<T>({
         )}
       </div>
 
-      <Card className="bg-card border-border p-0 m-0    ">
-        <CardContent className="p-0">
+      <Card className="bg-background border-border p-0 m-0">
+        <CardContent className="p-0 relative">
           <Table className={cn("", className)}>
             <TableHeader>
               <TableRow className="bg-primary/5">
@@ -199,6 +199,7 @@ export function CommonTable<T>({
                       <TableCell
                         key={colIndex}
                         className={cn("py-2", column.className)}
+                        style={{ position: 'relative' }}
                       >
                         {typeof column.accessor === "function"
                           ? column.accessor(row)

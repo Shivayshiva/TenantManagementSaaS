@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,6 +11,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { EnhancedButton } from "@/components/ui/enhanced-button";
+import { Plus } from "lucide-react";
 import { Steps } from "@/components/ui/steps";
 import { BasicDetailsForm } from "./tenant-forms/basic-details-form";
 import { BusinessDetailsForm } from "./tenant-forms/business-details-form";
@@ -36,6 +36,7 @@ const steps = [
   { title: "Subscription & Billing", component: SubscriptionBillingForm },
   { title: "Advanced Settings", component: AdvancedSettingsForm },
   { title: "Agreement", component: AgreementForm },
+
 ];
 
 export function CreateTenantDialog({ open, onOpenChange }: CreateTenantDialogProps) {
@@ -79,10 +80,33 @@ export function CreateTenantDialog({ open, onOpenChange }: CreateTenantDialogPro
 
   const handleNext = async () => {
     const fields = steps[currentStep].component.fields;
-    const isStepValid = await trigger(fields);
+    
+    // For the last step (Agreement), we don't need to validate previous steps
+    if (currentStep === steps.length - 1) {
+      return;
+    }
+    
+    // Validate each field individually
+    let isStepValid = true;
+    for (const field of fields) {
+      const fieldValid = await trigger(field as keyof TenantFormData);
+      if (!fieldValid) {
+        isStepValid = false;
+        break;
+      }
+    }
 
     if (isStepValid) {
       setCurrentStep((step) => Math.min(step + 1, steps.length - 1));
+    } else {
+      // Log validation errors for debugging
+      console.log("Validation failed for step:", currentStep, "Fields:", fields, "Errors:", errors);
+      // Show user-friendly error message
+      toast({
+        title: "Please complete required fields",
+        description: "Please fill in all required fields before proceeding to the next step.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -112,7 +136,7 @@ export function CreateTenantDialog({ open, onOpenChange }: CreateTenantDialogPro
           currentStep={currentStep}
           onStepClick={(step) => {
             // Only allow going back to previous steps
-            if (step < currentStep) {
+            if (step <= currentStep) {
               setCurrentStep(step);
             }
           }}
@@ -133,22 +157,26 @@ export function CreateTenantDialog({ open, onOpenChange }: CreateTenantDialogPro
                   Back
                 </Button>
                 {currentStep === steps.length - 1 ? (
-                  <Button 
+                  <EnhancedButton 
                     type="submit" 
-                    disabled={isSubmitting || !isValid}
+                    loading={isSubmitting}
+                    loadingText="Creating..."
+                    disabled={!isValid}
+                    icon={<Plus />}
+                    iconPosition="left"
                   >
-                    {isSubmitting ? "Creating..." : "Create Tenant"}
-                  </Button>
+                    Create Tenant
+                  </EnhancedButton>
                 ) : (
-                  <Button type="button" onClick={handleNext}>
+                  <Button 
+                    type="button" 
+                    variant="default"
+                    onClick={handleNext}
+                  >
                     Next
                   </Button>
                 )}
               </div>
-              {/* Progress indicator */}
-              <span className="text-sm text-muted-foreground">
-                Step {currentStep + 1} of {steps.length}
-              </span>
             </DialogFooter>
           </form>
         </FormProvider>

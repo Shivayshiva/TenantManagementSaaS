@@ -1,13 +1,6 @@
 import { useFormContext } from "react-hook-form";
-import { Input } from "@/components/ui/input";
+import { InputField, SelectField } from "@/components/form-inputs";
 import { FormField } from "@/components/ui/form-field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
@@ -95,10 +88,10 @@ export function SubscriptionBillingForm() {
             >
               <div className="font-semibold">{plan.label}</div>
               <div className="text-2xl font-bold mt-2">
-                {typeof plan.price[billingCycle.toLowerCase()] === "number"
-                  ? `$${plan.price[billingCycle.toLowerCase()]}`
-                  : plan.price[billingCycle.toLowerCase()]}
-                {typeof plan.price[billingCycle.toLowerCase()] === "number" && (
+                {typeof plan.price[billingCycle.toLowerCase() as keyof typeof plan.price] === "number"
+                  ? `$${plan.price[billingCycle.toLowerCase() as keyof typeof plan.price]}`
+                  : plan.price[billingCycle.toLowerCase() as keyof typeof plan.price]}
+                {typeof plan.price[billingCycle.toLowerCase() as keyof typeof plan.price] === "number" && (
                   <span className="text-sm font-normal text-muted-foreground">
                     /{billingCycle === "MONTHLY" ? "mo" : "yr"}
                   </span>
@@ -119,47 +112,27 @@ export function SubscriptionBillingForm() {
         )}
       </div>
 
-      <FormField
+      <SelectField
         label="Payment Method"
-        error={errors.paymentMethod?.message?.toString()}
-      >
-        <Select
-          onValueChange={(value) => setValue("paymentMethod", value)}
-          defaultValue=""
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="Select payment method" />
-          </SelectTrigger>
-          <SelectContent>
-            {PAYMENT_METHODS.map((method) => (
-              <SelectItem key={method.value} value={method.value}>
-                {method.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </FormField>
+        name="paymentMethod"
+        options={PAYMENT_METHODS}
+        placeholder="Select payment method"
+        required
+      />
 
-      <FormField
+      <InputField
         label="Billing Address"
-        error={errors.billingAddress?.message?.toString()}
-      >
-        <Input
-          {...register("billingAddress")}
-          placeholder="Enter billing address"
-        />
-      </FormField>
+        name="billingAddress"
+        placeholder="Enter billing address"
+        required
+      />
 
-      <FormField
+      <InputField
         label="Tax ID"
-        error={errors.taxId?.message?.toString()}
-        optional
-      >
-        <Input
-          {...register("taxId")}
-          placeholder="Enter tax ID (if applicable)"
-        />
-      </FormField>
+        name="taxId"
+        placeholder="Enter tax ID (if applicable)"
+        helperText="Optional - Enter if applicable"
+      />
     </div>
   );
 }

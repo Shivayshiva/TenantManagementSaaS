@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import { useForm, FormProvider } from "react-hook-form"
 import {
   Dialog,
   DialogContent,
@@ -9,15 +10,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
-import { Input } from "@/components/ui/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { InputField, SelectField } from "@/components/form-inputs"
 
 export interface FilterField {
   name: string
@@ -41,26 +34,23 @@ export function TableFilterModal({
   onApplyFilters,
   currentFilters,
 }: TableFilterModalProps) {
-  const [filters, setFilters] = React.useState<Record<string, any>>(currentFilters)
+  const methods = useForm({
+    defaultValues: currentFilters,
+  })
 
-  const handleFilterChange = (name: string, value: any) => {
-    setFilters((prev) => ({
-      ...prev,
-      [name]: value,
-    }))
-  }
+  const { handleSubmit, reset, watch } = methods
 
-  const handleApply = () => {
-    onApplyFilters(filters)
+  const handleApply = handleSubmit((data) => {
+    onApplyFilters(data)
     onOpenChange(false)
-  }
+  })
 
   const handleReset = () => {
-    const emptyFilters = Object.keys(filters).reduce((acc, key) => {
+    const emptyFilters = Object.keys(currentFilters).reduce((acc, key) => {
       acc[key] = ""
       return acc
     }, {} as Record<string, any>)
-    setFilters(emptyFilters)
+    reset(emptyFilters)
     onApplyFilters(emptyFilters)
   }
 
@@ -70,46 +60,48 @@ export function TableFilterModal({
         <DialogHeader>
           <DialogTitle>Filter Data</DialogTitle>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
-          {fields.map((field) => (
-            <div key={field.name} className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor={field.name} className="text-right">
-                {field.label}
-              </Label>
-              {field.type === "select" ? (
-                <Select
-                  value={filters[field.name] || ""}
-                  onValueChange={(value) => handleFilterChange(field.name, value)}
-                >
-                  <SelectTrigger className="col-span-3">
-                    <SelectValue placeholder={`Select ${field.label}`} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {field.options?.map((option) => (
-                      <SelectItem key={option.value.toString()} value={option.value.toString()}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              ) : (
-                <Input
-                  id={field.name}
-                  type={field.type}
-                  value={filters[field.name] || ""}
-                  onChange={(e) => handleFilterChange(field.name, e.target.value)}
-                  className="col-span-3"
-                />
-              )}
+        <FormProvider {...methods}>
+          <form onSubmit={handleApply} className="space-y-4">
+            <div className="grid gap-4 py-4">
+              {fields.map((field) => (
+                <div key={field.name} className="space-y-2">
+                  {field.type === "select" ? (
+                    <SelectField
+                      label={field.label}
+                      name={field.name}
+                      options={field.options?.map(option => ({
+                        value: option.value.toString(),
+                        label: option.label
+                      })) || []}
+                      placeholder={`Select ${field.label}`}
+                      containerClassName="w-full"
+                    />
+                  ) : field.type === "number" ? (
+                    <InputField
+                      label={field.label}
+                      name={field.name}
+                      type="number"
+                      containerClassName="w-full"
+                    />
+                  ) : (
+                    <InputField
+                      label={field.label}
+                      name={field.name}
+                      type={field.type}
+                      containerClassName="w-full"
+                    />
+                  )}
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={handleReset}>
-            Reset
-          </Button>
-          <Button onClick={handleApply}>Apply Filters</Button>
-        </DialogFooter>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={handleReset}>
+                Reset
+              </Button>
+              <Button type="submit">Apply Filters</Button>
+            </DialogFooter>
+          </form>
+        </FormProvider>
       </DialogContent>
     </Dialog>
   )

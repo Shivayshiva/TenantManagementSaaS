@@ -47,15 +47,6 @@ export function BasicDetailsForm() {
           required
           tooltip="Enter your business phone number for WhatsApp/SMS alerts"
         />
-
-        <PasswordInputField
-          label="Password"
-          name="password"
-          placeholder="••••••••"
-          required
-          strengthIndicator
-          tooltip="Create a strong password with at least 8 characters"
-        />
       </div>
 
       <div className="space-y-2">
