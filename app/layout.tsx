@@ -3,12 +3,11 @@ import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
-import { DashboardHeader } from '@/components/dashboard-header'
-import { Sidebar } from '@/components/sidebar'
+import { ConditionalLayout } from '../components/conditional-layout'
 
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
+  title: 'Shop Management SaaS',
+  description: 'Multi-tenant shop management platform',
   generator: 'v0.app',
 }
 
@@ -20,15 +19,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable}`}>
-        <div className="flex min-h-screen">
-          <Sidebar />
-          <div className="flex-1">
-            <DashboardHeader />
-            <main className="flex-1 p-6">
-              {children}
-            </main>
-          </div>
-        </div>
+        {/* <ConditionalLayout> */}
+          {children}
+        {/* </ConditionalLayout> */}
         <Analytics />
       </body>
     </html>

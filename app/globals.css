@@ -123,3 +123,23 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer utilities {
+  .bg-animated-gradient {
+    background: linear-gradient(120deg, #f8fafc, #fef6f9, #f0fdf4, #f5f3ff);
+    background-size: 200% 200%;
+    animation: gradientShift 14s ease-in-out infinite;
+  }
+}
+
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
